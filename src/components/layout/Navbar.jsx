@@ -275,10 +275,10 @@ function Navbar({ solid = false, path = '' }) {
           min-height: 46px;
           padding: 0 19px;
 
-          border: 1px solid #087bee;
+          border: 1px solid #0668cc;
           border-radius: 8px !important;
 
-          background: #087bee;
+          background: #0668cc;
           color: #ffffff;
 
           font-size: 14px;
@@ -300,8 +300,8 @@ function Navbar({ solid = false, path = '' }) {
         }
 
         .navbar .navbar__demo:hover {
-          background: #0668cc;
-          border-color: #0668cc;
+          background: #055aab;
+          border-color: #055aab;
 
           box-shadow: 0 4px 12px rgba(8, 123, 238, 0.18);
 

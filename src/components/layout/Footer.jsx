@@ -243,12 +243,12 @@ function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer__location-link"
-                aria-label="Buka lokasi kantor DREAMS di Google Maps"
+                aria-label="Lokasi Kantor DREAMS Lihat lokasi melalui Google Maps (buka di tab baru)"
               >
                 <MapPin size={18} aria-hidden="true" />
 
                 <div>
-                  <strong>Lokasi Kantor DREAMS</strong>
+                  <strong>Lokasi Kantor DREAMS</strong>{' '}
                   <span>Lihat lokasi melalui Google Maps</span>
                 </div>
 

@@ -16,7 +16,7 @@ function DemoFormHeading() {
           align-items: center;
           gap: 8px;
           padding: 6px 10px;
-          color: #0176d3;
+          color: #0668cc;
           background: #f0f8ff;
           border: 1px solid #d8edff;
           border-radius: 6px;

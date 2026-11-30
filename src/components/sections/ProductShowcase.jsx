@@ -15,6 +15,14 @@ import {
   donationProgramAnalytics,
   buktiDonasi,
   whatsappBlast,
+  rfmHealthComparisonSm,
+  rfmSegmentComparisonSm,
+  rfmDistributionComparisonSm,
+  rfmHeatmapMatrixSm,
+  donorProfileDetailSm,
+  donationProgramAnalyticsSm,
+  buktiDonasiSm,
+  whatsappBlastSm,
 } from '../../assets/assets'
 
 // =========================================
@@ -28,6 +36,7 @@ const showcaseItems = [
     description:
       'Pantau kesehatan database donatur melalui analisis RFM untuk memahami kondisi, loyalitas, dan potensi donatur.',
     image: rfmHealthComparison,
+    thumb: rfmHealthComparisonSm,
     imageAlt: 'Dasbor perbandingan kesehatan donatur DREAMS',
     footerLabel: 'ANALISIS KESEHATAN DONATUR',
     accent: '#087bee',
@@ -39,6 +48,7 @@ const showcaseItems = [
     description:
       'Kelompokkan donatur berdasarkan perilaku donasi untuk menentukan pendekatan komunikasi yang lebih relevan dan tepat sasaran.',
     image: rfmSegmentComparison,
+    thumb: rfmSegmentComparisonSm,
     imageAlt: 'Dasbor perbandingan segmen RFM DREAMS',
     footerLabel: 'SEGMENTASI DONATUR',
     accent: '#7856d8',
@@ -50,6 +60,7 @@ const showcaseItems = [
     description:
       'Analisis distribusi donasi untuk memperoleh gambaran kontribusi donatur dan perkembangan penggalangan dana.',
     image: rfmDistributionComparison,
+    thumb: rfmDistributionComparisonSm,
     imageAlt: 'Dasbor distribusi donasi DREAMS',
     footerLabel: 'DISTRIBUSI DONASI',
     accent: '#00a6a6',
@@ -61,6 +72,7 @@ const showcaseItems = [
     description:
       'Visualisasikan segmentasi donatur melalui matriks yang memudahkan identifikasi pola dan perilaku donasi.',
     image: rfmHeatmapMatrix,
+    thumb: rfmHeatmapMatrixSm,
     imageAlt: 'Dasbor matriks peta panas RFM DREAMS',
     footerLabel: 'VISUALISASI DATA RFM',
     accent: '#3975d5',
@@ -72,6 +84,7 @@ const showcaseItems = [
     description:
       'Kenali profil dan riwayat donatur melalui informasi yang terstruktur untuk mendukung pengelolaan hubungan donatur.',
     image: donorProfileDetail,
+    thumb: donorProfileDetailSm,
     imageAlt: 'Dasbor detail profil donatur DREAMS',
     footerLabel: 'PROFIL DONATUR',
     accent: '#d16b9c',
@@ -83,6 +96,7 @@ const showcaseItems = [
     description:
       'Dapatkan wawasan mengenai kinerja program donasi untuk membantu organisasi mengevaluasi program dan mengambil keputusan.',
     image: donationProgramAnalytics,
+    thumb: donationProgramAnalyticsSm,
     imageAlt: 'Dasbor analitik program donasi DREAMS',
     footerLabel: 'KINERJA PROGRAM',
     accent: '#e39a35',
@@ -94,6 +108,7 @@ const showcaseItems = [
     description:
       'Buat bukti donasi dengan desain yang dapat disesuaikan dan dihasilkan secara otomatis dalam format PDF sebagai bentuk transparansi serta dokumentasi donasi bagi donatur.',
     image: buktiDonasi,
+    thumb: buktiDonasiSm,
     imageAlt:
       'Tampilan bukti donasi digital DREAMS yang dapat dicetak dalam format PDF',
     footerLabel: 'BUKTI DONASI • PDF',
@@ -106,6 +121,7 @@ const showcaseItems = [
     description:
       'Kelola pengiriman pesan WhatsApp kepada donatur, atur jadwal dan template, serta pantau status pesan mulai dari antrean, terkirim, diterima, hingga dibaca.',
     image: whatsappBlast,
+    thumb: whatsappBlastSm,
     imageAlt:
       'Halaman WhatsApp Blast DREAMS dengan ringkasan status pesan',
     footerLabel: 'KOMUNIKASI WHATSAPP',
@@ -405,7 +421,7 @@ function ProductShowcase() {
           <div className="showcase-window__body">
             <img
               className="showcase-window__image"
-              src={item.image}
+              src={item.thumb ?? item.image}
               alt={isDuplicate ? '' : item.imageAlt}
               loading="lazy"
               draggable="false"
@@ -457,7 +473,7 @@ function ProductShowcase() {
           font-weight: 700;
           letter-spacing: 2.5px;
           text-transform: uppercase;
-          color: var(--color-primary, #087bee);
+          color: var(--color-primary-text, #0668cc);
         }
 
         .showcase .showcase__title {

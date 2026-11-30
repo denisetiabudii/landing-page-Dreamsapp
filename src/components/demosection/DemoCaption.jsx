@@ -37,7 +37,7 @@ function DemoCaption() {
           margin-bottom: 18px;
           padding: 7px 12px;
 
-          color: var(--color-primary);
+          color: var(--color-primary-text);
 
           font-size: var(--text-sm);
           font-weight: 700;

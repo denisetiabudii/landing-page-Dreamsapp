@@ -64,3 +64,13 @@ export { default as featureAnalitikRfm } from './images/illustrations/features/a
 export { default as featureDistribusi } from './images/illustrations/features/distribusi.webp'
 
 export { default as featureKomunikasi } from './images/illustrations/features/komunikasi.webp'
+
+// Versi kecil (700px) untuk kartu Product Showcase. Modal tetap memakai gambar penuh di atas.
+export { default as rfmHealthComparisonSm } from './images/showcase/rfm-health-comparison-sm.webp'
+export { default as rfmSegmentComparisonSm } from './images/showcase/rfm-segment-comparison-sm.webp'
+export { default as rfmDistributionComparisonSm } from './images/showcase/rfm-distribution-comparison-sm.webp'
+export { default as rfmHeatmapMatrixSm } from './images/showcase/rfm-heatmap-matrix-sm.webp'
+export { default as donorProfileDetailSm } from './images/showcase/donor-profile-detail-sm.webp'
+export { default as donationProgramAnalyticsSm } from './images/showcase/donation-program-analytics-sm.webp'
+export { default as buktiDonasiSm } from './images/showcase/bukti-donasi-sm.webp'
+export { default as whatsappBlastSm } from './images/showcase/whatsapp-blast-sm.webp'

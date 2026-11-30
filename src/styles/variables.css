@@ -3,6 +3,8 @@
   /* Brand colors */
   --color-primary: #087bee;
   --color-primary-hover: #0668cc;
+  /* Biru untuk teks kecil di atas putih/terang (kontras 5.4:1; #087bee hanya 4.1:1). */
+  --color-primary-text: #0668cc;
   --color-navy: #102d50;
   --color-light-blue: #eaf4ff;
 

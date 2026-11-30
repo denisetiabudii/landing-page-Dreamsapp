@@ -31,7 +31,7 @@ function SectionHeading({ eyebrow, title, description, align = 'center' }) {
         .section-heading__eyebrow {
           display: inline-block;
           margin-bottom: 14px;
-          color: var(--color-primary);
+          color: var(--color-primary-text);
           font-size: var(--text-sm);
           font-weight: 700;
           letter-spacing: 0.08em;
