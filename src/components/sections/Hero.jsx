@@ -354,7 +354,7 @@ function Hero() {
             {/* HEADER MODAL */}
 
             <div className="hero__modal-header">
-              <h3 className="hero__modal-title">Video Aplikasi DREAMS</h3>
+              <div className="hero__modal-title">Video Aplikasi DREAMS</div>
 
               <button
                 type="button"

@@ -104,7 +104,7 @@ Isi konfigurasi `.env` sesuai lingkungan pengembangan atau produksi.
 | `TRUST_PROXY`                     | Jumlah reverse proxy di depan aplikasi                   |
 | `VITE_API_BASE_URL`               | Alamat dasar API frontend, termasuk `/api`               |
 | `VITE_CONTACT_EMAIL`              | Email kontak website                                     |
-| `VITE_SITE_URL`                   | URL utama website                                        |
+| `VITE_SITE_URL`                   | Hanya build lokal; di Vercel domain ditentukan `VERCEL_ENV` |
 | `VITE_GTM_ID`                     | ID Google Tag Manager                                    |
 | `VITE_GA_ID`                      | ID Google Analytics 4                                    |
 | `VITE_CLARITY_ID`                 | ID Microsoft Clarity                                     |
@@ -513,10 +513,22 @@ Konfigurasi analytics dan SEO berada di environment frontend.
 
 | Variabel          | Fungsi                                         |
 | ----------------- | ---------------------------------------------- |
-| `VITE_SITE_URL`   | URL utama website untuk canonical dan metadata |
+| `VITE_SITE_URL`   | Hanya build lokal (bukan vercel.app). Di Vercel diabaikan; lihat bagian Preview vs Production |
+| `VITE_NOINDEX`    | Opsional. `true` = paksa noindex di semua lingkungan |
 | `VITE_GTM_ID`     | Google Tag Manager                             |
 | `VITE_GA_ID`      | Google Analytics 4 jika tidak memakai GTM      |
 | `VITE_CLARITY_ID` | Microsoft Clarity jika tidak memakai GTM       |
+
+**Preview vs Production (otomatis dari `VERCEL_ENV`, lihat `scripts/siteEnv.mjs`)**
+
+| | Production | Preview / lokal |
+| --- | --- | --- |
+| Robots meta | `index, follow` | `noindex, nofollow` |
+| Canonical, `og:url`, `og:image` | `https://dreamsapp.id/...` | tidak dibuat |
+| `sitemap.xml` | dibuat | tidak dibuat |
+| Header `X-Robots-Tag` | tidak ada | `noindex, nofollow` pada host `*.vercel.app` (`vercel.json`) |
+
+Tidak ada variabel yang dapat membuat Preview menjadi indexable. Mencoba output production secara lokal: `VERCEL_ENV=production npm run build`.
 
 Jika `VITE_GTM_ID` diisi, GA dan Clarity langsung diabaikan oleh konfigurasi frontend. Pasang keduanya melalui GTM jika diperlukan.
 

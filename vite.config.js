@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 
+import { resolveSiteEnv } from './scripts/siteEnv.mjs'
 import { routes } from './src/routes.js'
 
 const GTM_RE = /^GTM-[A-Z0-9]+$/
@@ -18,61 +19,15 @@ function cleanId(value, pattern, name) {
   return v
 }
 
-// Data terstruktur beranda (Organization + WebSite + SoftwareApplication).
-// Halaman lain tidak memakainya; prerender membuangnya dari halaman selain "/".
-function buildJsonLd(siteUrl) {
-  const withSite = (path) => (siteUrl ? `${siteUrl}${path}` : undefined)
-
-  const graph = [
-    {
-      '@type': 'Organization',
-      '@id': withSite('/#org'),
-      name: 'DREAMS',
-      url: withSite('/'),
-      logo: withSite('/logo.png'),
-      description: 'Sistem pengelolaan donasi dan operasional lembaga sosial.',
-      sameAs: [
-        'https://www.instagram.com/dreamsapp.id/',
-        'https://web.facebook.com/61596033659958/',
-      ],
-      contactPoint: {
-        '@type': 'ContactPoint',
-        contactType: 'sales',
-        availableLanguage: ['id'],
-      },
-    },
-    {
-      '@type': 'WebSite',
-      '@id': withSite('/#website'),
-      url: withSite('/'),
-      name: 'DREAMS',
-      inLanguage: 'id',
-      publisher: siteUrl ? { '@id': `${siteUrl}/#org` } : undefined,
-    },
-    {
-      '@type': 'SoftwareApplication',
-      name: 'DREAMS',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      url: withSite('/'),
-      inLanguage: 'id',
-      description:
-        'Sistem pengelolaan donasi untuk lembaga sosial: donatur, transaksi, prospek, analitik RFM, dan distribusi bantuan.',
-      publisher: siteUrl ? { '@id': `${siteUrl}/#org` } : undefined,
-    },
-  ]
-
-  // undefined otomatis hilang saat JSON.stringify; "<" di-escape agar aman di dalam <script>.
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
-    .replaceAll('<', '\\u003c')
-}
-
-// Menyuntik analytics (hanya jika ID terisi) dan mengisi alamat situs di meta SEO.
+// Menyuntik analytics (hanya jika ID terisi) dan mengatur meta SEO sesuai
+// lingkungan (lihat scripts/siteEnv.mjs). JSON-LD dibuat saat prerender.
 function dreamsHtml(env) {
-  const siteUrl = String(env.VITE_SITE_URL ?? '')
-    .trim()
-    .replace(/\/+$/, '')
-  const noindex = String(env.VITE_NOINDEX ?? '').toLowerCase() === 'true'
+  const site = resolveSiteEnv(env)
+  const { siteUrl, noindex, robotsContent } = site
+  for (const warning of site.warnings) console.warn(`[dreams] ${warning}`)
+  console.log(
+    `[dreams] lingkungan: ${site.mode} | robots: ${robotsContent} | situs: ${siteUrl || '(tanpa canonical)'}`,
+  )
   const gtm = cleanId(env.VITE_GTM_ID, GTM_RE, 'VITE_GTM_ID')
   const ga = gtm ? '' : cleanId(env.VITE_GA_ID, GA_RE, 'VITE_GA_ID')
   const clarity = cleanId(env.VITE_CLARITY_ID, CLARITY_RE, 'VITE_CLARITY_ID')
@@ -93,18 +48,19 @@ function dreamsHtml(env) {
         }
         out = out.replace(
           /(<meta\s+name="robots"\s+content=")[^"]*(")/,
-          (_, before, after) =>
-            `${before}${noindex ? 'noindex, nofollow' : 'index, follow'}${after}`,
+          (_, before, after) => `${before}${robotsContent}${after}`,
         )
 
         const tags = []
 
+        // GTM ditaruh di penanda <!--dreams:gtm--> (tepat setelah meta charset
+        // dan viewport), bukan di paling atas <head>.
+        const gtmScript = gtm
+          ? `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');</script>`
+          : ''
+        out = out.replace('<!--dreams:gtm-->', gtmScript)
+
         if (gtm) {
-          tags.push({
-            tag: 'script',
-            injectTo: 'head-prepend',
-            children: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');`,
-          })
           tags.push({
             tag: 'noscript',
             injectTo: 'body-prepend',
@@ -136,26 +92,22 @@ function dreamsHtml(env) {
           })
         }
 
-        tags.push({
-          tag: 'script',
-          injectTo: 'head',
-          attrs: { type: 'application/ld+json', id: 'jsonld-home' },
-          children: buildJsonLd(siteUrl),
-        })
-
         return { html: out, tags }
       },
     },
     generateBundle() {
+      // Preview/lokal: crawler tetap boleh membaca halaman supaya meta dan
+      // header noindex terbaca (Disallow justru mencegahnya). Sitemap hanya
+      // untuk Production.
       const robots = ['User-agent: *', 'Allow: /', 'Disallow: /api/']
-      if (siteUrl) robots.push(`Sitemap: ${siteUrl}/sitemap.xml`)
+      if (!noindex && siteUrl) robots.push(`Sitemap: ${siteUrl}/sitemap.xml`)
       this.emitFile({
         type: 'asset',
         fileName: 'robots.txt',
         source: robots.join('\n') + '\n',
       })
 
-      if (siteUrl) {
+      if (!noindex && siteUrl) {
         const urls = routes
           .map((r) => `  <url><loc>${siteUrl}${r.path}</loc></url>`)
           .join('\n')
@@ -164,10 +116,6 @@ function dreamsHtml(env) {
           fileName: 'sitemap.xml',
           source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
         })
-      } else {
-        console.warn(
-          '[dreams] VITE_SITE_URL kosong: sitemap, canonical, dan gambar preview tidak dibuat.',
-        )
       }
     },
   }
