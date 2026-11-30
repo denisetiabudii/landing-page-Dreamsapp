@@ -526,7 +526,7 @@ Konfigurasi analytics dan SEO berada di environment frontend.
 | Robots meta | `index, follow` | `noindex, nofollow` |
 | Canonical, `og:url`, `og:image` | `https://dreamsapp.id/...` | tidak dibuat |
 | `sitemap.xml` | dibuat | tidak dibuat |
-| Header `X-Robots-Tag` | tidak ada | `noindex, nofollow` pada host `*.vercel.app` (`vercel.json`) |
+| Header `X-Robots-Tag` | tidak ada | `noindex` otomatis dari Vercel (deployment non-production) |
 
 Tidak ada variabel yang dapat membuat Preview menjadi indexable. Mencoba output production secara lokal: `VERCEL_ENV=production npm run build`.
 

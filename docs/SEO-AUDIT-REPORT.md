@@ -8,7 +8,7 @@ Legend: ✅ completed and verified locally · 🟡 implemented, not externally v
 
 | # | Item | Audit | Result |
 |---|---|---|---|
-| A1 | Robots / noindex | Needs improvement: depended on a hand-set `VITE_NOINDEX`; preview had no header | ✅ Environment is derived from `VERCEL_ENV` (`scripts/siteEnv.mjs`). Preview/local always `noindex, nofollow`; no env var can make them indexable. 🟡 `X-Robots-Tag` header added in `vercel.json` for `*.vercel.app` hosts (cannot be tested locally) |
+| A1 | Robots / noindex | Needs improvement: depended on a hand-set `VITE_NOINDEX`; preview had no header | ✅ Environment is derived from `VERCEL_ENV` (`scripts/siteEnv.mjs`). Preview/local always `noindex, nofollow`; no env var can make them indexable. `vercel.json` is intentionally unchanged: the `X-Robots-Tag` host rule added earlier was invalid JSON and was removed (see section 8) |
 | A2 | Canonical / domain | Needs improvement: every URL came from a `vercel.app` `VITE_SITE_URL` | ✅ Production uses `https://dreamsapp.id` (a `vercel.app` `VITE_SITE_URL` is ignored with a warning). Preview emits no canonical, `og:url`, `og:image`, or sitemap |
 | A3 | GTM | Not reproduced locally | ✅ Same container ID (`GTM-TQGNGP9D`), now placed right after `<meta charset>` and viewport; `<noscript>` is the first element of `<body>`. No GTM text in any visible content; `dataLayer` initialised in browser |
 | A4 | Structured data | Needs improvement | ✅ One `@graph` per page, linked by `@id`, generated at prerender from `src/seo/structuredData.js`. The scripts previously written by `Faq.jsx` and `BlogPostPage.jsx` were removed (no duplicates). Home: Organization, WebSite, SoftwareApplication, FAQPage. Blog posts: + BlogPosting. Other pages: Organization, WebSite. No email, phone, or address invented |
@@ -39,7 +39,7 @@ Home HTML: 184 KB raw, 28 KB gzip. Inline `<style>` is 131 KB raw, 16 KB gzip. D
 ## 5. Not verified / limitations
 
 - 🟡 Vercel Preview was **not** tested: nothing is pushed. The repository only has `main`, and pushing `main` may trigger a Production deployment depending on Vercel's Production Branch setting.
-- 🟡 `X-Robots-Tag` via `vercel.json` `has` host rule: syntax follows Vercel's documented schema but needs a check with `curl -I` on a Preview URL.
+- `X-Robots-Tag`: relies on Vercel's default noindex header for non-production deployments; see section 8.
 - 🟡 Structured data is syntactically valid and consistent with visible content, but Google's Rich Results Test was not run.
 - Preview deliberately keeps `robots.txt` as `Allow: /` so crawlers can read the `noindex`; `Disallow: /` would hide it.
 - The dev server (`npm run dev`) no longer emits JSON-LD (it is added at prerender).
@@ -56,8 +56,20 @@ Home HTML: 184 KB raw, 28 KB gzip. Inline `<style>` is 131 KB raw, 16 KB gzip. D
 
 1. Confirm the Production deployment output: `curl -s https://dreamsapp.id/ | grep -E 'canonical|robots|ld\+json'` shows canonical `https://dreamsapp.id/`, robots `index, follow`.
 2. `https://dreamsapp.id/robots.txt` and `/sitemap.xml` load (sitemap lists 14 URLs).
-3. Confirm Preview URLs still return `X-Robots-Tag: noindex, nofollow` (`curl -I`).
+3. Confirm Preview URLs return `X-Robots-Tag: noindex` (`curl -I`; Vercel adds it by default).
 4. Search Console: URL Inspection on `/` and a feature page; submit `https://dreamsapp.id/sitemap.xml`.
 5. Run Rich Results Test on `/` (FAQ) and a blog post.
 6. PageSpeed Insights, mobile, on `/` and `/fitur`.
 7. Verify the GTM container fires (Tag Assistant).
+
+## 8. Vercel configuration findings (2026-11-30)
+
+Read from the Vercel account with the CLI (read-only); encrypted env values were not decrypted.
+
+- Project `landing-page-dreamsapp`, framework Vite, GitHub repo `landing-page-Dreamsapp`, **Production Branch = `main`**.
+- **Pushing `main` triggers a Production deployment** that serves `landing-page-dreamsapp.vercel.app`. The only domain attached is that `vercel.app` alias; `dreamsapp.id` is not attached.
+- "Automatically expose System Environment Variables" is **enabled**, so `VERCEL_ENV` is available during builds. This was read from project settings; it has not been confirmed in an actual build log yet. The build prints `[dreams] lingkungan: <mode>` so the log shows the mode used.
+- Environment variables exist for `VITE_SITE_URL` (Production only), `VITE_NOINDEX` (Production and Preview), `VITE_CONTACT_EMAIL`, `VITE_GTM_ID`, `VITE_CLARITY_ID`, `VITE_GA_ID` (Production). Values are encrypted, so the Production value of `VITE_NOINDEX` is unknown. Consequence: a Production deployment of this code on the current `vercel.app` alias will be `noindex` only if `VITE_NOINDEX=true` in Production; otherwise it will be `index, follow` with canonical `https://dreamsapp.id`. `VITE_SITE_URL` is ignored by the new code.
+- `vercel.json` headers: the `X-Robots-Tag` rule added in the first Phase 2 commit (2f0f93c, also in the backup branch) was **invalid JSON** (`\.` collapsed to `\.` by a shell heredoc) and would have broken the deployment. It was removed rather than corrected, because Vercel already sends `X-Robots-Tag: noindex` on non-production deployments by default, and the host-matching behavior of a custom rule could not be verified. Known limitation: Vercel omits the default header when a custom domain is assigned to a non-production branch; the HTML `noindex` meta still applies there.
+- Meta robots and the Vercel default header agree on Preview (both noindex). Production has no header and `index, follow` meta, unless `VITE_NOINDEX=true`.
+- A deployed Preview has not been tested.
