@@ -137,7 +137,7 @@ function Footer() {
 
             {/* Pages */}
             <nav className="footer__pages" aria-labelledby="footer-pages-title">
-              <h3 id="footer-pages-title">Halaman</h3>
+              <div className="footer__heading" id="footer-pages-title">Halaman</div>
 
               <ul>
                 {footerPages.map((page) => (
@@ -159,7 +159,7 @@ function Footer() {
               className="footer__contact"
               aria-labelledby="footer-contact-title"
             >
-              <h3 id="footer-contact-title">Hubungi Kami</h3>
+              <div className="footer__heading" id="footer-contact-title">Hubungi Kami</div>
 
               <p>
                 Punya pertanyaan atau ingin mengenal DREAMS lebih jauh? Hubungi
@@ -218,7 +218,7 @@ function Footer() {
 
               {/* Application Access */}
               <div className="footer__access">
-                <h3>Akses</h3>
+                <div className="footer__heading">Akses</div>
 
                 <a
                   href={siteConfig.appUrl}
@@ -236,7 +236,7 @@ function Footer() {
               className="footer__locations"
               aria-labelledby="footer-locations-title"
             >
-              <h3 id="footer-locations-title">Lokasi Kantor</h3>
+              <div className="footer__heading" id="footer-locations-title">Lokasi Kantor</div>
 
               <a
                 href={siteConfig.officeMapUrl}
@@ -357,28 +357,28 @@ function Footer() {
            COLUMN HEADINGS
         ========================================= */
 
-        .footer .footer__pages h3,
-        .footer .footer__contact h3,
-        .footer .footer__locations h3,
-        .footer .footer__access h3 {
+        .footer .footer__pages .footer__heading,
+        .footer .footer__contact .footer__heading,
+        .footer .footer__locations .footer__heading,
+        .footer .footer__access .footer__heading {
           margin-bottom: 18px;
           color: #ffffff;
           font-size: 16px;
           font-weight: 700;
         }
 
-        .footer .footer__pages h3,
-        .footer .footer__contact h3,
-        .footer .footer__locations h3,
-        .footer .footer__access h3 {
+        .footer .footer__pages .footer__heading,
+        .footer .footer__contact .footer__heading,
+        .footer .footer__locations .footer__heading,
+        .footer .footer__access .footer__heading {
           position: relative;
           padding-bottom: 12px;
         }
 
-        .footer .footer__pages h3::after,
-        .footer .footer__contact h3::after,
-        .footer .footer__locations h3::after,
-        .footer .footer__access h3::after {
+        .footer .footer__pages .footer__heading::after,
+        .footer .footer__contact .footer__heading::after,
+        .footer .footer__locations .footer__heading::after,
+        .footer .footer__access .footer__heading::after {
           position: absolute;
           bottom: 0;
           left: 0;

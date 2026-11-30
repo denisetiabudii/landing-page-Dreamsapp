@@ -107,7 +107,7 @@ const showcaseItems = [
       'Kelola pengiriman pesan WhatsApp kepada donatur, atur jadwal dan template, serta pantau status pesan mulai dari antrean, terkirim, diterima, hingga dibaca.',
     image: whatsappBlast,
     imageAlt:
-      'Halaman WhatsApp Blast DREAMS lengkap dengan menu samping, filter, dan ringkasan status pengiriman pesan',
+      'Halaman WhatsApp Blast DREAMS dengan ringkasan status pesan',
     footerLabel: 'KOMUNIKASI WHATSAPP',
     accent: '#4f46e5',
     tint: '#eceafe',

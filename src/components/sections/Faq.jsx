@@ -4,17 +4,6 @@ import Container from '../common/Container'
 import SectionHeading from '../common/SectionHeading'
 import { faqItems } from '../../data/faq'
 
-// Data terstruktur FAQ (dibaca Google).
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqItems.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: { '@type': 'Answer', text: item.answer },
-  })),
-}
-
 // Memakai <details> bawaan HTML: dapat dibuka tanpa JavaScript dan seluruh
 // jawaban tetap terbaca oleh mesin pencari.
 function Faq() {
@@ -96,13 +85,6 @@ function Faq() {
       `}</style>
 
       <section className="faq" id="faq">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replaceAll('<', '\\u003c'),
-          }}
-        />
-
         <Container>
           <SectionHeading
             eyebrow="FAQ"

@@ -10,15 +10,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadEnv } from 'vite'
 
 import { routes } from '../src/routes.js'
+import { resolveSiteEnv } from './siteEnv.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
 const ssrDir = resolve(root, 'dist-ssr')
 
 const env = loadEnv('production', root, 'VITE_')
-const siteUrl = String(env.VITE_SITE_URL ?? '')
-  .trim()
-  .replace(/\/+$/, '')
+const site = resolveSiteEnv(env)
+const { siteUrl } = site
 
 function escapeHtml(value) {
   return String(value)
@@ -30,7 +30,11 @@ function escapeHtml(value) {
 }
 
 // Ganti metadata per halaman berdasarkan template index.html.
-function applyMeta(html, { path, title, description, ogDescription }) {
+function applyMeta(
+  html,
+  { path, title, description, ogDescription },
+  structuredData,
+) {
   const t = escapeHtml(title)
   const d = escapeHtml(description)
   const og = escapeHtml(ogDescription ?? description)
@@ -59,13 +63,13 @@ function applyMeta(html, { path, title, description, ogDescription }) {
       (_, before, after) => `${before}${og}${after}`,
     )
 
-  // Data terstruktur beranda hanya dipakai di "/".
-  if (path !== '/') {
-    out = out.replace(
-      /<script[^>]*id="jsonld-home"[^>]*>[\s\S]*?<\/script>/,
-      '',
-    )
-  }
+  // Satu blok JSON-LD (@graph) per halaman, dari src/seo/structuredData.js.
+  out = out.replace(
+    '</head>',
+    () =>
+      `    <script type="application/ld+json" id="jsonld">${structuredData}</script>
+  </head>`,
+  )
 
   if (siteUrl) {
     out = out
@@ -88,16 +92,25 @@ if (!template.includes('<div id="root"></div>')) {
   throw new Error('dist/index.html tidak berisi <div id="root"></div>.')
 }
 
-const { render } = await import(
+const { render, buildStructuredData } = await import(
   pathToFileURL(resolve(ssrDir, 'entry-server.js')).href
 )
+
+console.log(
+  `[prerender] lingkungan: ${site.mode} | robots: ${site.robotsContent} | canonical: ${siteUrl || '(tidak dibuat)'}`,
+)
+for (const warning of site.warnings) console.warn(`[prerender] ${warning}`)
 
 let failed = 0
 
 for (const route of routes) {
   try {
     const appHtml = await render(route.path)
-    const page = applyMeta(template, route).replace(
+    const page = applyMeta(
+      template,
+      route,
+      buildStructuredData(route, site.entityOrigin),
+    ).replace(
       '<div id="root"></div>',
       `<div id="root">${appHtml}</div>`,
     )

@@ -8,29 +8,11 @@ import CTA from '../sections/CTA'
 import { blogPosts } from '../../data/blogPosts'
 import { formatDate } from '../../utils/formatDate'
 
-const siteUrl = String(import.meta.env.VITE_SITE_URL ?? '')
-  .trim()
-  .replace(/\/+$/, '')
-
 function BlogPostPage({ slug }) {
   const post = blogPosts.find((item) => item.slug === slug)
   if (!post) return null
 
   const others = blogPosts.filter((item) => item.slug !== slug).slice(0, 2)
-
-  // Data terstruktur artikel (dibaca Google).
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    dateModified: post.date,
-    inLanguage: 'id',
-    author: { '@type': 'Organization', name: 'DREAMS' },
-    publisher: { '@type': 'Organization', name: 'DREAMS' },
-    mainEntityOfPage: siteUrl ? `${siteUrl}/blog/${post.slug}` : undefined,
-  }
 
   return (
     <PageShell
@@ -39,13 +21,6 @@ function BlogPostPage({ slug }) {
       lead={`${post.category} · ${formatDate(post.date)} · ${post.readTime}`}
       accent={post.accent}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replaceAll('<', '\\u003c'),
-        }}
-      />
-
       <article className="blog-post">
         <style>{`
           .blog-post {
